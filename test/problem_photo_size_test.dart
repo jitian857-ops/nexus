@@ -203,6 +203,8 @@ void main() {
           '${entry.key}: input=${photo.length} restored=${restored.problems.single.photoBytes!.length}',
         );
       }
+      expect(find.text('問題を記録'), findsOneWidget);
+      expect(find.text('写真を準備しています'), findsNothing);
       restored.dispose();
       cloud.dispose();
       await tester.pumpWidget(const SizedBox.shrink());

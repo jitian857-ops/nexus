@@ -288,7 +288,7 @@ class StudyScreen extends StatelessWidget {
                 const SizedBox(height: 10),
                 for (final p in store.problems) _ProblemRow(problem: p, store: store),
                 const SizedBox(height: 8),
-                AddChip(label: '問題を記録', onTap: () => _recordProblem(context, store)),
+                _ProblemRecordAction(store: store),
               ],
             ),
           ),
@@ -1522,6 +1522,42 @@ Future<void> _addGoal(BuildContext context, AppStore store) async {
   }
 }
 
+class _ProblemRecordAction extends StatefulWidget {
+  const _ProblemRecordAction({required this.store});
+  final AppStore store;
+
+  @override
+  State<_ProblemRecordAction> createState() => _ProblemRecordActionState();
+}
+
+class _ProblemRecordActionState extends State<_ProblemRecordAction> {
+  bool _busy = false;
+  bool _preparing = false;
+
+  Future<void> _start() async {
+    if (_busy) return;
+    setState(() { _busy = true; _preparing = true; });
+    try {
+      await _recordProblem(context, widget.store, onPrepared: () {
+        if (mounted) setState(() => _preparing = false);
+      });
+    } finally {
+      if (mounted) setState(() { _busy = false; _preparing = false; });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_busy) {
+      return Semantics(
+        liveRegion: true,
+        child: Text(_preparing ? '写真を準備しています' : '問題を入力しています'),
+      );
+    }
+    return AddChip(label: '問題を記録', onTap: _start);
+  }
+}
+
 Future<Uint8List?> _takeProblemPhoto(BuildContext context) async {
   final picker = ImagePicker();
   Future<Uint8List?> from(ImageSource source) async {
@@ -1538,6 +1574,7 @@ Future<Uint8List?> _takeProblemPhoto(BuildContext context) async {
       showNexusToast(context, 'カメラを起動できないので、ギャラリーから選びます');
     }
   }
+  if (!context.mounted) return null;
   try {
     return await from(ImageSource.gallery);
   } catch (_) {
@@ -1548,9 +1585,13 @@ Future<Uint8List?> _takeProblemPhoto(BuildContext context) async {
   }
 }
 
-Future<void> _recordProblem(BuildContext context, AppStore store) async {
+Future<void> _recordProblem(BuildContext context, AppStore store, {required VoidCallback onPrepared}) async {
   final rawPhoto = await _takeProblemPhoto(context);
   if (rawPhoto == null || !context.mounted) return;
+  // Let the preparation status paint before the synchronous Web fallback starts.
+  await WidgetsBinding.instance.endOfFrame;
+  await Future<void>.delayed(Duration.zero);
+  if (!context.mounted) return;
   Uint8List photo;
   try {
     photo = (await compressForFirestoreAsync(
@@ -1568,6 +1609,7 @@ Future<void> _recordProblem(BuildContext context, AppStore store) async {
     return;
   }
 
+  onPrepared();
   final title = TextEditingController();
   final answer = TextEditingController();
   if (store.visibleSubjects.isEmpty) {
