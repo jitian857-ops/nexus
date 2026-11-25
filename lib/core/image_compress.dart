@@ -12,13 +12,15 @@ class CompressedImage {
 
 /// Firestore の1件は約1MB。base64化の余裕を見て、写真は約220KB、アイコンは約80KBまで落とす。
 /// すでに小さいデータはそのまま返す。
+/// maxDimension は用途別の長辺上限。容量超過時は従来どおり再縮小する。
 CompressedImage compressForFirestore(
   List<int> raw, {
   bool avatar = false,
   String mime = 'image/jpeg',
   int? byteLimit,
+  int? maxDimension,
 }) {
-  final maxSide = avatar ? 320 : 960;
+  final maxSide = maxDimension ?? (avatar ? 320 : 960);
   final maxBytes = byteLimit ?? (avatar ? 80 * 1024 : 220 * 1024);
   final source = Uint8List.fromList(raw);
   if (source.isEmpty) return CompressedImage(bytes: source, mime: mime);
@@ -54,6 +56,7 @@ Future<CompressedImage> compressForFirestoreAsync(
   bool avatar = false,
   String mime = 'image/jpeg',
   int? byteLimit,
+  int? maxDimension,
 }) async {
   final copy = Uint8List.fromList(raw);
   final maxBytes = byteLimit ?? (avatar ? 80 * 1024 : 220 * 1024);
@@ -67,6 +70,7 @@ Future<CompressedImage> compressForFirestoreAsync(
         avatar: avatar,
         mime: mime,
         byteLimit: byteLimit,
+        maxDimension: maxDimension,
       );
       return (packed.bytes, packed.mime);
     });
@@ -77,6 +81,7 @@ Future<CompressedImage> compressForFirestoreAsync(
       avatar: avatar,
       mime: mime,
       byteLimit: byteLimit,
+      maxDimension: maxDimension,
     );
   }
 }

@@ -1556,6 +1556,7 @@ Future<void> _recordProblem(BuildContext context, AppStore store) async {
     photo = (await compressForFirestoreAsync(
       rawPhoto,
       byteLimit: ProblemRecord.maxPhotoBytes,
+      maxDimension: 1600,
     )).bytes;
   } catch (_) {
     if (context.mounted) showNexusToast(context, '写真を縮小できませんでした。別の写真を選んでください');

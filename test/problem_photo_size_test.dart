@@ -35,7 +35,24 @@ void main() {
   for (final pixel in canvas) {
     pixel.setRgb(random.nextInt(256), random.nextInt(256), random.nextInt(256));
   }
+  final worksheet = img.Image(width: 1200, height: 1600);
+  final paperRandom = Random(26);
+  for (final pixel in worksheet) {
+    final grey = 239 + paperRandom.nextInt(17);
+    pixel.setRgb(grey, grey, grey);
+  }
+  for (var y = 50; y < 1500; y += 80) {
+    img.drawString(
+      worksheet,
+      'x = 2; y = 3; a^2 - b^2 = (a-b)(a+b)',
+      font: img.arial24,
+      x: 50,
+      y: y,
+      color: img.ColorRgb8(0, 0, 0),
+    );
+  }
   final images = <String, Uint8List>{
+    'worksheet detail': Uint8List.fromList(img.encodePng(worksheet)),
     '1200x900 PNG': Uint8List.fromList(img.encodePng(canvas)),
     '1200x900 JPEG quality70': Uint8List.fromList(
       img.encodeJpg(canvas, quality: 70),
@@ -151,6 +168,9 @@ void main() {
           final storedPhoto = base64Decode(item['photo'] as String);
           expect(storedPhoto.length, lessThanOrEqualTo(180000));
           expect(img.decodeImage(storedPhoto), isNotNull);
+          if (entry.key == 'worksheet detail') {
+            expect(img.decodeImage(storedPhoto)!.height, 1600);
+          }
           expect(storedPhoto, store.problems.single.photoBytes);
           if (photo.length <= 180000) expect(storedPhoto, photo);
           expect(item['id'], store.problems.single.id);
