@@ -1061,6 +1061,7 @@ class AppStore extends ChangeNotifier {
       status: 'done',
       lastRating: rating,
     );
+    _saveUserData();
     notifyListeners();
   }
 
