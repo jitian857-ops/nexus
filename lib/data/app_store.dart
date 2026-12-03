@@ -1022,6 +1022,7 @@ class AppStore extends ChangeNotifier {
     final next = [...goals[i].subGoals];
     next[index] = next[index].copyWith(done: !next[index].done);
     goals[i] = goals[i].copyWith(subGoals: next);
+    _saveUserData();
     notifyListeners();
   }
 
