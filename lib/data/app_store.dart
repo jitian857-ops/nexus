@@ -857,6 +857,7 @@ class AppStore extends ChangeNotifier {
   void setDailyStudyGoalMinutes(int minutes) {
     dailyStudyGoalMinutes = minutes.clamp(10, 12 * 60);
     lastToast = '今日の勉強目標を${studyGoalLabel(dailyStudyGoalMinutes)}にしました';
+    _saveUserData();
     notifyListeners();
   }
 
@@ -1787,6 +1788,12 @@ class AppStore extends ChangeNotifier {
     photoUrl = (data['photoUrl'] as String?)?.trim() ?? photoUrl;
     final goal = data['dailyStudyGoalMinutes'] as int?;
     if (goal != null) dailyStudyGoalMinutes = goal;
+    final studyDate = DateTime.tryParse(data['todayStudyDate'] as String? ?? '');
+    final studySeconds = data['todayStudyLoggedSeconds'] as int?;
+    if (studyDate != null && studySeconds != null) {
+      todayStudyDate = dateOnly(studyDate);
+      todayStudyLoggedSeconds = studySeconds;
+    }
     diaries.clear();
     final rawDiaries = data['diaries'];
     if (rawDiaries is Map) {
