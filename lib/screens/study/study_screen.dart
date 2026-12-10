@@ -653,7 +653,8 @@ class _GoalBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final steps = goal.filledSubGoals;
+    final steps = goal.subGoals.asMap().entries
+        .where((entry) => entry.value.title.trim().isNotEmpty).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -692,10 +693,10 @@ class _GoalBlock extends StatelessWidget {
                 child: Container(width: 18, height: 2, color: NexusColors.cyan.withValues(alpha: 0.35)),
               ),
               itemBuilder: (context, i) {
-                final step = steps[i];
-                final original = goal.subGoals.indexWhere((s) => s.title == step.title);
+                final step = steps[i].value;
+                final original = steps[i].key;
                 return InkWell(
-                  onTap: () => store.toggleSubGoal(goal.id, original < 0 ? i : original),
+                  onTap: () => store.toggleSubGoal(goal.id, original),
                   child: SizedBox(
                     width: 72,
                     child: Column(
