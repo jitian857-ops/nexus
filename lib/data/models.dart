@@ -1158,7 +1158,7 @@ class UserSettings {
       negumoStrength: (json['negumoStrength'] as num?)?.toDouble() ?? 0.5,
       proposalFrequency: (json['proposalFrequency'] as num?)?.toDouble() ?? 0.5,
       deductBudgetFromBalance: json['deductBudgetFromBalance'] as bool? ?? false,
-      timerPresets: presets.isEmpty ? const [25, 50, 90] : presets,
+      timerPresets: presets,
       reelMinuteStep: normalizeReelMinuteStep((json['reelMinuteStep'] as num?)?.toInt()),
     );
   }
