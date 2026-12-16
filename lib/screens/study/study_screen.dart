@@ -115,7 +115,7 @@ class StudyScreen extends StatelessWidget {
                                         child: Icon(s.icon, color: s.color, size: 17),
                                       ),
                                       const Spacer(),
-                                      Text(s.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+                                      Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
                                       Text(
                                         formatStudyHours(s.weekHours),
                                         style: TextStyle(color: s.color, fontWeight: FontWeight.w700),
