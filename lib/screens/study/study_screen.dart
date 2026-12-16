@@ -65,7 +65,7 @@ class StudyScreen extends StatelessWidget {
             )
           else
             SizedBox(
-              height: 124,
+              height: 124 + 2 * (MediaQuery.textScalerOf(context).scale(20) - 20).clamp(0, double.infinity),
               child: ReorderableListView.builder(
                 scrollDirection: Axis.horizontal,
                 buildDefaultDragHandles: false,
@@ -369,12 +369,13 @@ class _TotalStudyWeekBody extends StatelessWidget {
         Row(
           children: [
             const Expanded(child: IgnorePointer(child: SectionRow(title: '総勉強時間'))),
-            IgnorePointer(
+            Expanded(child: IgnorePointer(
               child: Text(
                 weekDaySpan(week),
+                textAlign: TextAlign.end,
                 style: TextStyle(color: NexusColors.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
               ),
-            ),
+            )),
           ],
         ),
         const SizedBox(height: 8),
