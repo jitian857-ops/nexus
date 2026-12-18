@@ -65,7 +65,7 @@ class StudyScreen extends StatelessWidget {
             )
           else
             SizedBox(
-              height: 124 + 2 * (MediaQuery.textScalerOf(context).scale(20) - 20).clamp(0, double.infinity),
+              height: 124 + 2 * (MediaQuery.textScalerOf(context).scale(20) - 20).clamp(0, double.infinity) + MediaQuery.textScalerOf(context).scale(20),
               child: ReorderableListView.builder(
                 scrollDirection: Axis.horizontal,
                 buildDefaultDragHandles: false,
@@ -118,6 +118,8 @@ class StudyScreen extends StatelessWidget {
                                       Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
                                       Text(
                                         formatStudyHours(s.weekHours),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
                                         style: TextStyle(color: s.color, fontWeight: FontWeight.w700),
                                       ),
                                       const SizedBox(height: 6),
